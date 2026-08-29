@@ -1,9 +1,9 @@
+```html
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-
 <title>EVESHOPS</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -20,7 +20,7 @@ body{
   color:#202124;
 }
 
-button,input,textarea{
+button,input,textarea,select{
   font:inherit;
 }
 
@@ -28,7 +28,7 @@ button{
   cursor:pointer;
 }
 
-input,textarea{
+input,textarea,select{
   width:100%;
   padding:12px;
   border:1px solid #d7d7d7;
@@ -42,7 +42,8 @@ textarea{
 }
 
 input:focus,
-textarea:focus{
+textarea:focus,
+select:focus{
   border-color:#111;
 }
 
@@ -82,7 +83,9 @@ label{
   font-weight:bold;
 }
 
-label input{
+label input,
+label textarea,
+label select{
   margin-top:6px;
 }
 
@@ -311,6 +314,7 @@ header{
   border-radius:15px;
   object-fit:cover;
   background:#eee;
+  flex-shrink:0;
 }
 
 .shop-name{
@@ -322,6 +326,15 @@ header{
   margin-top:5px;
   color:#777;
   font-size:13px;
+  word-break:break-all;
+}
+
+.shop-id-box{
+  margin-top:10px;
+  padding:10px;
+  background:#f6f7f9;
+  border-radius:9px;
+  font-family:monospace;
   word-break:break-all;
 }
 
@@ -422,10 +435,6 @@ header{
   border:0;
   background:transparent;
   font-size:25px;
-}
-
-.modal label{
-  margin-top:15px;
 }
 
 .modal-button{
@@ -955,16 +964,21 @@ header{
 
     </div>
 
-    <label>
-      Shop ID
-      <input
-        id="shopId"
-        placeholder="my-shop">
-    </label>
+    <div class="shop-card">
 
-    <small>
-      英数字と - を使用してください。
-    </small>
+      <strong>Shop ID</strong>
+
+      <p style="margin-bottom:0;color:#777;font-size:14px;">
+        Shop作成時に自動生成されます。
+      </p>
+
+      <div
+        id="generatedShopId"
+        class="shop-id-box">
+        作成時に自動生成
+      </div>
+
+    </div>
 
     <label>
       Shop名
@@ -1032,42 +1046,51 @@ header{
 
     <label>
       Shop
+
       <select
-        id="productShop"
-        style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-top:6px">
+        id="productShop">
       </select>
+
     </label>
 
     <label>
       商品名
+
       <input
         id="productName"
         placeholder="商品名">
+
     </label>
 
     <label>
       価格（TOKEN）
+
       <input
         id="productPrice"
         type="number"
         min="0"
         placeholder="100">
+
     </label>
 
     <label>
       商品説明
+
       <textarea
         id="productDescription"
         placeholder="商品の説明"></textarea>
+
     </label>
 
     <label>
       サムネイル
+
       <input
         id="productThumbnail"
         type="file"
         accept="image/*"
         onchange="previewImage(this,'productPreview')">
+
     </label>
 
     <img
@@ -1076,9 +1099,11 @@ header{
 
     <label>
       ダウンロードファイル
+
       <input
         id="productFile"
         type="file">
+
     </label>
 
     <button
@@ -1224,7 +1249,7 @@ let allProducts=[];
 
 function showMessage(text){
 
-  const box=
+  const box =
     document.getElementById("authMessage");
 
   box.textContent=text;
@@ -1238,51 +1263,57 @@ function showMessage(text){
 
 async function signUp(){
 
-  const email=
-    document.getElementById("email").value.trim();
+  const email =
+    document.getElementById("email")
+      .value.trim();
 
-  const password=
-    document.getElementById("password").value;
+  const password =
+    document.getElementById("password")
+      .value;
 
   if(!email || !password){
+
     showMessage(
       "メールアドレスとパスワードを入力してください。"
     );
+
     return;
   }
 
-  if(password.length<8){
+  if(password.length < 8){
+
     showMessage(
       "パスワードは8文字以上にしてください。"
     );
+
     return;
   }
 
-  const {data,error}=
+  const {data,error} =
     await supabaseClient.auth.signUp({
       email,
       password
     });
 
   if(error){
+
     showMessage(
-      "登録できませんでした："+
-      error.message
+      "登録できませんでした："+error.message
     );
+
     return;
   }
 
-  /*
-    Supabase側でメール確認がOFFなら
-    sessionが返ってきてそのままログイン。
-  */
-
   if(data.session){
+
     showApp(data.session);
+
   }else{
+
     showMessage(
-      "アカウントは作成されました。Supabaseのメール確認設定がONになっている場合は、メール確認をOFFにしてください。"
+      "確認メールを送信しました。メールを確認してください。"
     );
+
   }
 }
 
@@ -1293,30 +1324,35 @@ async function signUp(){
 
 async function signIn(){
 
-  const email=
-    document.getElementById("email").value.trim();
+  const email =
+    document.getElementById("email")
+      .value.trim();
 
-  const password=
-    document.getElementById("password").value;
+  const password =
+    document.getElementById("password")
+      .value;
 
   if(!email || !password){
+
     showMessage(
       "メールアドレスとパスワードを入力してください。"
     );
+
     return;
   }
 
-  const {data,error}=
+  const {data,error} =
     await supabaseClient.auth.signInWithPassword({
       email,
       password
     });
 
   if(error){
+
     showMessage(
-      "ログインできませんでした："+
-      error.message
+      "ログインできませんでした："+error.message
     );
+
     return;
   }
 
@@ -1330,20 +1366,24 @@ async function signIn(){
 
 async function signInWithDiscord(){
 
-  const {error}=
+  const {error} =
     await supabaseClient.auth.signInWithOAuth({
+
       provider:"discord",
+
       options:{
         redirectTo:
-        "https://yuruaisustudios.github.io/EVESHOPS/"
+          "https://yuruaisustudios.github.io/EVESHOPS/"
       }
+
     });
 
   if(error){
+
     showMessage(
-      "Discordログインに失敗しました："+
-      error.message
+      "Discordログインに失敗しました："+error.message
     );
+
   }
 }
 
@@ -1354,13 +1394,17 @@ async function signInWithDiscord(){
 
 async function checkSession(){
 
-  const {data}=
+  const {data} =
     await supabaseClient.auth.getSession();
 
   if(data.session){
+
     showApp(data.session);
+
   }else{
+
     showLogin();
+
   }
 }
 
@@ -1369,9 +1413,13 @@ supabaseClient.auth.onAuthStateChange(
   (event,session)=>{
 
     if(session){
+
       showApp(session);
+
     }else{
+
       showLogin();
+
     }
 
   }
@@ -1394,7 +1442,7 @@ async function showApp(session){
     "app"
   ).style.display="block";
 
-  const name=
+  const name =
     currentUser.user_metadata?.full_name ||
     currentUser.user_metadata?.name ||
     currentUser.user_metadata?.global_name ||
@@ -1407,12 +1455,12 @@ async function showApp(session){
 
   document.getElementById(
     "welcomeTitle"
-  ).textContent=
+  ).textContent =
     "おかえりなさい、"+name+"！";
 
   document.getElementById(
     "settingsEmail"
-  ).textContent=
+  ).textContent =
     currentUser.email ||
     "Discordアカウント";
 
@@ -1429,7 +1477,6 @@ function showLogin(){
   document.getElementById(
     "app"
   ).style.display="none";
-
 }
 
 
@@ -1438,20 +1485,23 @@ function showLogin(){
 ======================================== */
 
 function askLogout(){
+
   openModal("logoutModal");
+
 }
 
 
 async function logout(){
 
-  const {error}=
+  const {error} =
     await supabaseClient.auth.signOut();
 
   if(error){
+
     alert(
-      "ログアウトに失敗しました："+
-      error.message
+      "ログアウトに失敗しました："+error.message
     );
+
     return;
   }
 
@@ -1466,7 +1516,7 @@ async function logout(){
 function showPage(page,button){
 
   document.querySelectorAll(".page")
-    .forEach(p=>
+    .forEach(p =>
       p.classList.remove("active")
     );
 
@@ -1474,42 +1524,47 @@ function showPage(page,button){
     .classList.add("active");
 
   document.querySelectorAll(".nav-button")
-    .forEach(n=>
+    .forEach(n =>
       n.classList.remove("active")
     );
 
   if(button){
+
     button.classList.add("active");
+
   }
 
   if(page==="shops"){
+
     renderMyShops();
+
   }
 
   if(page==="products"){
+
     renderMyProducts();
+
   }
 
   if(page==="search"){
+
     searchProducts();
+
   }
+
 }
 
 
 function showPageByName(page){
 
   document.querySelectorAll(".page")
-    .forEach(p=>
+    .forEach(p =>
       p.classList.remove("active")
     );
 
   document.getElementById(page)
     .classList.add("active");
 
-  document.querySelectorAll(".nav-button")
-    .forEach(n=>
-      n.classList.remove("active")
-    );
 }
 
 
@@ -1523,6 +1578,62 @@ async function loadData(){
   await loadProducts();
 
   updateHome();
+
+}
+
+
+/* ========================================
+   SHOP ID GENERATOR
+======================================== */
+
+function generateShopId(length=10){
+
+  const upper =
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+  const lower =
+    "abcdefghijklmnopqrstuvwxyz";
+
+  const numbers =
+    "0123456789";
+
+  const all =
+    upper + lower + numbers;
+
+
+  // 必ず大文字・小文字・数字を1個ずつ入れる
+
+  let result =
+    upper[Math.floor(Math.random()*upper.length)] +
+    lower[Math.floor(Math.random()*lower.length)] +
+    numbers[Math.floor(Math.random()*numbers.length)];
+
+
+  // 残りを追加
+
+  for(
+    let i=result.length;
+    i<length;
+    i++
+  ){
+
+    result +=
+      all[Math.floor(Math.random()*all.length)];
+
+  }
+
+
+  // 順番をシャッフル
+
+  result =
+    result
+      .split("")
+      .sort(() => Math.random()-0.5)
+      .join("");
+
+
+  return result;
+
 }
 
 
@@ -1532,45 +1643,54 @@ async function loadData(){
 
 async function loadShops(){
 
-  const {data,error}=
+  const {data,error} =
     await supabaseClient
       .from("shops")
       .select("*")
-      .order("created_at",{ascending:false});
+      .order(
+        "created_at",
+        {ascending:false}
+      );
 
   if(error){
+
     console.error(error);
     return;
+
   }
 
-  myShops=
-    data.filter(
-      shop=>shop.user_id===currentUser.id
+  myShops =
+    (data || []).filter(
+      shop =>
+        shop.user_id===currentUser.id
     );
 
   renderMyShops();
   renderRecommendedShops();
   updateShopSelect();
+
 }
 
 
 function renderMyShops(){
 
-  const box=
+  const box =
     document.getElementById("myShops");
 
   if(!myShops.length){
 
-    box.innerHTML=
+    box.innerHTML =
       `<div class="panel empty">
         まだShopがありません。
       </div>`;
 
     return;
+
   }
 
-  box.innerHTML=
-    myShops.map(shop=>`
+
+  box.innerHTML =
+    myShops.map(shop => `
 
       <div class="panel" style="margin-bottom:15px">
 
@@ -1579,7 +1699,8 @@ function renderMyShops(){
           ${
             shop.icon_url
             ?
-            `<img class="shop-icon"
+            `<img
+              class="shop-icon"
               src="${escapeAttr(shop.icon_url)}">`
             :
             `<div class="shop-icon"></div>`
@@ -1592,15 +1713,22 @@ function renderMyShops(){
             </div>
 
             <div class="shop-url">
-              /${escapeHtml(shop.shop_id)}
+              Shop
             </div>
 
           </div>
 
         </div>
 
+        <div class="shop-id-box">
+          Shop ID：
+          <strong>
+            ${escapeHtml(shop.shop_id)}
+          </strong>
+        </div>
+
         <p>
-          ${escapeHtml(shop.description||"")}
+          ${escapeHtml(shop.description || "")}
         </p>
 
         <button
@@ -1618,29 +1746,31 @@ function renderMyShops(){
       </div>
 
     `).join("");
+
 }
 
 
 function renderRecommendedShops(){
 
-  const box=
+  const box =
     document.getElementById("recommendedShops");
 
-  const shops=
+  const shops =
     myShops.slice(0,5);
 
   if(!shops.length){
 
-    box.innerHTML=
+    box.innerHTML =
       `<div class="empty">
         Shopを作成するとここに表示されます。
       </div>`;
 
     return;
+
   }
 
-  box.innerHTML=
-    shops.map(shop=>`
+  box.innerHTML =
+    shops.map(shop => `
 
       <div class="shop-card">
 
@@ -1649,7 +1779,8 @@ function renderRecommendedShops(){
           ${
             shop.icon_url
             ?
-            `<img class="shop-icon"
+            `<img
+              class="shop-icon"
               src="${escapeAttr(shop.icon_url)}">`
             :
             `<div class="shop-icon"></div>`
@@ -1662,7 +1793,7 @@ function renderRecommendedShops(){
             </div>
 
             <div class="shop-url">
-              /${escapeHtml(shop.shop_id)}
+              ID: ${escapeHtml(shop.shop_id)}
             </div>
 
           </div>
@@ -1672,6 +1803,7 @@ function renderRecommendedShops(){
       </div>
 
     `).join("");
+
 }
 
 
@@ -1681,70 +1813,111 @@ function renderRecommendedShops(){
 
 function openShopModal(){
 
-  document.getElementById("shopId").value="";
-  document.getElementById("shopName").value="";
-  document.getElementById("shopDescription").value="";
-  document.getElementById("shopIcon").value="";
-  document.getElementById("shopPreview").style.display="none";
+  document.getElementById(
+    "shopName"
+  ).value="";
+
+  document.getElementById(
+    "shopDescription"
+  ).value="";
+
+  document.getElementById(
+    "shopIcon"
+  ).value="";
+
+  document.getElementById(
+    "shopPreview"
+  ).style.display="none";
+
+  document.getElementById(
+    "generatedShopId"
+  ).textContent =
+    "作成時に自動生成";
 
   openModal("shopModal");
+
 }
 
 
 async function createShop(){
 
-  const shopId=
-    document.getElementById("shopId")
-      .value.trim()
-      .toLowerCase();
-
-  const name=
+  const name =
     document.getElementById("shopName")
       .value.trim();
 
-  const description=
+  const description =
     document.getElementById("shopDescription")
       .value.trim();
 
-  const file=
+  const file =
     document.getElementById("shopIcon")
       .files[0];
 
-  if(!shopId || !name){
 
-    alert("Shop IDとShop名を入力してください。");
+  if(!name){
+
+    alert("Shop名を入力してください。");
     return;
+
   }
 
-  if(!/^[a-z0-9-]+$/.test(shopId)){
 
-    alert(
-      "Shop IDは英小文字・数字・-のみ使用できます。"
-    );
+  /* =========================
+     Shop ID自動生成
+  ========================= */
 
-    return;
+  let shopId="";
+  let exists=true;
+
+  while(exists){
+
+    shopId =
+      generateShopId(10);
+
+    const {data,error} =
+      await supabaseClient
+        .from("shops")
+        .select("id")
+        .eq("shop_id",shopId)
+        .maybeSingle();
+
+    if(error){
+
+      alert(
+        "Shop IDの確認に失敗しました："+
+        error.message
+      );
+
+      return;
+
+    }
+
+    exists=!!data;
+
   }
 
-  if(myShops.some(
-    shop=>shop.shop_id===shopId
-  )){
 
-    alert("そのShop IDはすでに使用しています。");
-    return;
-  }
+  document.getElementById(
+    "generatedShopId"
+  ).textContent=shopId;
+
+
+  /* =========================
+     アイコンアップロード
+  ========================= */
 
   let iconUrl="";
 
   if(file){
 
-    const path=
-      currentUser.id+
-      "/shops/"+
-      crypto.randomUUID()+
+    const path =
+      currentUser.id +
+      "/shops/" +
+      crypto.randomUUID() +
       "-" +
       file.name;
 
-    const {error}=
+    const {error} =
       await supabaseClient.storage
         .from("eveshops")
         .upload(path,file);
@@ -1757,25 +1930,39 @@ async function createShop(){
       );
 
       return;
+
     }
 
-    iconUrl=
+    iconUrl =
       supabaseClient.storage
         .from("eveshops")
         .getPublicUrl(path)
         .data.publicUrl;
+
   }
 
-  const {error}=
+
+  /* =========================
+     DBへ保存
+  ========================= */
+
+  const {error} =
     await supabaseClient
       .from("shops")
       .insert({
+
         user_id:currentUser.id,
+
         shop_id:shopId,
-        name,
-        description,
+
+        name:name,
+
+        description:description,
+
         icon_url:iconUrl
+
       });
+
 
   if(error){
 
@@ -1785,7 +1972,9 @@ async function createShop(){
     );
 
     return;
+
   }
+
 
   closeModal("shopModal");
 
@@ -1793,7 +1982,11 @@ async function createShop(){
 
   updateHome();
 
-  alert("Shopを作成しました！");
+  alert(
+    "Shopを作成しました！\n\n"+
+    "Shop ID："+shopId
+  );
+
 }
 
 
@@ -1803,14 +1996,14 @@ async function createShop(){
 
 async function deleteShop(id){
 
-  const ok=
+  const ok =
     confirm(
       "本当にこのShopを削除しますか？\n商品の情報も削除されます。"
     );
 
   if(!ok)return;
 
-  const {error}=
+  const {error} =
     await supabaseClient
       .from("shops")
       .delete()
@@ -1824,11 +2017,14 @@ async function deleteShop(id){
     );
 
     return;
+
   }
 
   await loadShops();
   await loadProducts();
+
   updateHome();
+
 }
 
 
@@ -1838,7 +2034,7 @@ async function deleteShop(id){
 
 async function loadProducts(){
 
-  const {data,error}=
+  const {data,error} =
     await supabaseClient
       .from("products")
       .select(`
@@ -1849,78 +2045,91 @@ async function loadProducts(){
           user_id
         )
       `)
-      .order("created_at",{ascending:false});
+      .order(
+        "created_at",
+        {ascending:false}
+      );
 
   if(error){
 
     console.error(error);
     return;
+
   }
 
-  allProducts=data||[];
+  allProducts=data || [];
 
   renderMyProducts();
   renderHomeProducts();
+
 }
 
 
 function renderMyProducts(){
 
-  const box=
+  const box =
     document.getElementById("myProducts");
 
-  const products=
+  const products =
     allProducts.filter(
-      product=>
+      product =>
         product.shops &&
         product.shops.user_id===currentUser.id
     );
 
+
   if(!products.length){
 
-    box.innerHTML=
+    box.innerHTML =
       `<div class="panel empty">
         まだ商品がありません。
       </div>`;
 
     return;
+
   }
 
-  box.innerHTML=
-    products.map(product=>
+
+  box.innerHTML =
+    products.map(product =>
       productHTML(product,true)
     ).join("");
+
 }
 
 
 function renderHomeProducts(){
 
-  const box=
+  const box =
     document.getElementById("homeProducts");
 
-  const products=
+  const products =
     allProducts.slice(0,8);
+
 
   if(!products.length){
 
-    box.innerHTML=
+    box.innerHTML =
       `<div class="empty">
         まだ商品がありません。
       </div>`;
 
     return;
+
   }
 
-  box.innerHTML=
-    products.map(product=>
+
+  box.innerHTML =
+    products.map(product =>
       productHTML(product,false)
     ).join("");
+
 }
 
 
 function productHTML(product,owner){
 
-  const image=
+  const image =
     product.thumbnail_url
     ?
     `<img
@@ -1928,6 +2137,7 @@ function productHTML(product,owner){
       src="${escapeAttr(product.thumbnail_url)}">`
     :
     `<div class="product-image"></div>`;
+
 
   return `
 
@@ -1943,8 +2153,18 @@ function productHTML(product,owner){
         🪙 ${Number(product.price).toLocaleString()} TOKEN
       </div>
 
+      ${
+        product.shops
+        ?
+        `<div class="shop-url">
+          🏪 ${escapeHtml(product.shops.name)}
+        </div>`
+        :
+        ""
+      }
+
       <p>
-        ${escapeHtml(product.description||"")}
+        ${escapeHtml(product.description || "")}
       </p>
 
       ${
@@ -1975,7 +2195,9 @@ function productHTML(product,owner){
       }
 
     </div>
+
   `;
+
 }
 
 
@@ -1992,40 +2214,60 @@ function openProductModal(shopId=""){
     );
 
     return;
+
   }
 
   updateShopSelect(shopId);
 
-  document.getElementById("productName").value="";
-  document.getElementById("productPrice").value="";
-  document.getElementById("productDescription").value="";
-  document.getElementById("productThumbnail").value="";
-  document.getElementById("productFile").value="";
-  document.getElementById("productPreview").style.display="none";
+  document.getElementById(
+    "productName"
+  ).value="";
+
+  document.getElementById(
+    "productPrice"
+  ).value="";
+
+  document.getElementById(
+    "productDescription"
+  ).value="";
+
+  document.getElementById(
+    "productThumbnail"
+  ).value="";
+
+  document.getElementById(
+    "productFile"
+  ).value="";
+
+  document.getElementById(
+    "productPreview"
+  ).style.display="none";
 
   openModal("productModal");
+
 }
 
 
 function updateShopSelect(selected=""){
 
-  const select=
+  const select =
     document.getElementById("productShop");
 
   if(!select)return;
 
-  select.innerHTML=
-    myShops.map(shop=>`
+  select.innerHTML =
+    myShops.map(shop => `
 
       <option
         value="${escapeAttr(shop.id)}"
-        ${shop.id===selected?"selected":""}>
+        ${shop.id===selected ? "selected" : ""}>
 
         ${escapeHtml(shop.name)}
 
       </option>
 
     `).join("");
+
 }
 
 
@@ -2035,56 +2277,72 @@ function updateShopSelect(selected=""){
 
 async function createProduct(){
 
-  const shopId=
-    document.getElementById("productShop").value;
+  const shopId =
+    document.getElementById("productShop")
+      .value;
 
-  const name=
+  const name =
     document.getElementById("productName")
       .value.trim();
 
-  const price=
+  const price =
     Number(
-      document.getElementById("productPrice").value
+      document.getElementById("productPrice")
+        .value
     );
 
-  const description=
+  const description =
     document.getElementById("productDescription")
       .value.trim();
 
-  const thumbnail=
+  const thumbnail =
     document.getElementById("productThumbnail")
       .files[0];
 
-  const productFile=
+  const productFile =
     document.getElementById("productFile")
       .files[0];
 
+
   if(!shopId || !name){
 
-    alert("Shopと商品名を入力してください。");
+    alert(
+      "Shopと商品名を入力してください。"
+    );
+
     return;
+
   }
+
 
   if(!Number.isInteger(price) || price<0){
 
-    alert("価格は0以上の整数にしてください。");
+    alert(
+      "価格は0以上の整数にしてください。"
+    );
+
     return;
+
   }
+
 
   let thumbnailUrl="";
   let fileUrl="";
   let fileName="";
 
+
+  /* サムネイル */
+
   if(thumbnail){
 
-    const path=
-      currentUser.id+
-      "/thumbnails/"+
-      crypto.randomUUID()+
+    const path =
+      currentUser.id +
+      "/thumbnails/" +
+      crypto.randomUUID() +
       "-" +
       thumbnail.name;
 
-    const {error}=
+    const {error} =
       await supabaseClient.storage
         .from("eveshops")
         .upload(path,thumbnail);
@@ -2097,25 +2355,30 @@ async function createProduct(){
       );
 
       return;
+
     }
 
-    thumbnailUrl=
+    thumbnailUrl =
       supabaseClient.storage
         .from("eveshops")
         .getPublicUrl(path)
         .data.publicUrl;
+
   }
+
+
+  /* 商品ファイル */
 
   if(productFile){
 
-    const path=
-      currentUser.id+
-      "/files/"+
-      crypto.randomUUID()+
+    const path =
+      currentUser.id +
+      "/files/" +
+      crypto.randomUUID() +
       "-" +
       productFile.name;
 
-    const {error}=
+    const {error} =
       await supabaseClient.storage
         .from("eveshops")
         .upload(path,productFile);
@@ -2128,29 +2391,44 @@ async function createProduct(){
       );
 
       return;
+
     }
 
-    fileUrl=
+    fileUrl =
       supabaseClient.storage
         .from("eveshops")
         .getPublicUrl(path)
         .data.publicUrl;
 
-    fileName=productFile.name;
+    fileName =
+      productFile.name;
+
   }
 
-  const {error}=
+
+  /* DB */
+
+  const {error} =
     await supabaseClient
       .from("products")
       .insert({
+
         shop_id:shopId,
-        name,
-        price,
-        description,
+
+        name:name,
+
+        price:price,
+
+        description:description,
+
         thumbnail_url:thumbnailUrl,
+
         file_url:fileUrl,
+
         file_name:fileName
+
       });
+
 
   if(error){
 
@@ -2160,7 +2438,9 @@ async function createProduct(){
     );
 
     return;
+
   }
+
 
   closeModal("productModal");
 
@@ -2168,7 +2448,10 @@ async function createProduct(){
 
   updateHome();
 
-  alert("商品を出品しました！");
+  alert(
+    "商品を出品しました！"
+  );
+
 }
 
 
@@ -2178,14 +2461,14 @@ async function createProduct(){
 
 async function deleteProduct(id){
 
-  const ok=
+  const ok =
     confirm(
       "本当にこの商品を削除しますか？"
     );
 
   if(!ok)return;
 
-  const {error}=
+  const {error} =
     await supabaseClient
       .from("products")
       .delete()
@@ -2199,10 +2482,13 @@ async function deleteProduct(id){
     );
 
     return;
+
   }
 
   await loadProducts();
+
   updateHome();
+
 }
 
 
@@ -2212,46 +2498,52 @@ async function deleteProduct(id){
 
 function searchProducts(){
 
-  const input=
+  const input =
     document.getElementById("searchInput");
 
-  const box=
+  const box =
     document.getElementById("searchResults");
 
   if(!input || !box)return;
 
-  const keyword=
+  const keyword =
     input.value.trim().toLowerCase();
 
-  const results=
-    allProducts.filter(product=>{
 
-      const text=
+  const results =
+    allProducts.filter(product => {
+
+      const text =
         (
-          product.name+
-          " "+
-          (product.description||"")+
-          " "+
-          (product.shops?.name||"")
+          product.name +
+          " " +
+          (product.description || "") +
+          " " +
+          (product.shops?.name || "")
         ).toLowerCase();
 
       return text.includes(keyword);
+
     });
+
 
   if(!results.length){
 
-    box.innerHTML=
+    box.innerHTML =
       `<div class="panel empty">
         商品が見つかりません。
       </div>`;
 
     return;
+
   }
 
-  box.innerHTML=
-    results.map(product=>
+
+  box.innerHTML =
+    results.map(product =>
       productHTML(product,false)
     ).join("");
+
 }
 
 
@@ -2263,28 +2555,37 @@ function updateHome(){
 
   document.getElementById(
     "homeShopCount"
-  ).textContent=
+  ).textContent =
     myShops.length;
 
-  const myProducts=
+
+  const myProducts =
     allProducts.filter(
-      product=>
+      product =>
         product.shops &&
         product.shops.user_id===currentUser.id
     );
 
+
   document.getElementById(
     "homeProductCount"
-  ).textContent=
+  ).textContent =
     myProducts.length;
+
 
   document.getElementById(
     "homeOrderCount"
   ).textContent="0";
 
+
   updateToken();
+
 }
 
+
+/* ========================================
+   TOKEN
+======================================== */
 
 function updateToken(){
 
@@ -2292,18 +2593,19 @@ function updateToken(){
 
   document.getElementById(
     "headerToken"
-  ).textContent=
+  ).textContent =
     balance.toLocaleString();
 
   document.getElementById(
     "homeToken"
-  ).textContent=
+  ).textContent =
     balance.toLocaleString();
 
   document.getElementById(
     "pageToken"
-  ).textContent=
+  ).textContent =
     balance.toLocaleString();
+
 }
 
 
@@ -2315,6 +2617,7 @@ function openModal(id){
 
   document.getElementById(id)
     .style.display="flex";
+
 }
 
 
@@ -2322,6 +2625,7 @@ function closeModal(id){
 
   document.getElementById(id)
     .style.display="none";
+
 }
 
 
@@ -2331,20 +2635,27 @@ function closeModal(id){
 
 function previewImage(input,id){
 
-  const img=
+  const img =
     document.getElementById(id);
 
-  const file=input.files[0];
+  const file =
+    input.files[0];
+
 
   if(!file){
+
     img.style.display="none";
+
     return;
+
   }
 
-  img.src=
+
+  img.src =
     URL.createObjectURL(file);
 
   img.style.display="block";
+
 }
 
 
@@ -2360,12 +2671,14 @@ function escapeHtml(value){
     .replaceAll(">","&gt;")
     .replaceAll('"',"&quot;")
     .replaceAll("'","&#039;");
+
 }
 
 
 function escapeAttr(value){
 
   return escapeHtml(value);
+
 }
 
 
@@ -2379,3 +2692,4 @@ checkSession();
 
 </body>
 </html>
+```
