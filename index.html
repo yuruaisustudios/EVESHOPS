@@ -1,0 +1,1296 @@
+```html
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>EVESHOPS</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  font-family:Arial,"Noto Sans JP",sans-serif;
+  background:#f5f6f8;
+  color:#202124;
+}
+
+/* ================= LOGIN ================= */
+
+#loginScreen{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+
+.login-box{
+  width:min(430px,100%);
+  background:#fff;
+  padding:35px;
+  border-radius:20px;
+  box-shadow:0 10px 40px rgba(0,0,0,.08);
+}
+
+.logo{
+  font-size:32px;
+  font-weight:900;
+  text-align:center;
+}
+
+.subtitle{
+  text-align:center;
+  color:#777;
+  margin:8px 0 30px;
+}
+
+label{
+  display:block;
+  font-weight:bold;
+  margin-top:15px;
+}
+
+input{
+  width:100%;
+  padding:13px;
+  border:1px solid #ccc;
+  border-radius:9px;
+  margin-top:6px;
+  font-size:15px;
+}
+
+button{
+  cursor:pointer;
+  font-weight:bold;
+}
+
+.primary{
+  width:100%;
+  padding:13px;
+  border:0;
+  border-radius:9px;
+  background:#111;
+  color:#fff;
+  margin-top:18px;
+}
+
+.discord{
+  background:#5865f2;
+}
+
+.divider{
+  text-align:center;
+  color:#888;
+  margin:20px 0;
+}
+
+.message{
+  margin-top:15px;
+  padding:12px;
+  border-radius:9px;
+  background:#f1f1f1;
+  display:none;
+}
+
+/* ================= APP ================= */
+
+#app{
+  display:none;
+}
+
+header{
+  height:64px;
+  background:#fff;
+  border-bottom:1px solid #ddd;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 20px;
+  position:sticky;
+  top:0;
+  z-index:20;
+}
+
+.header-logo{
+  font-size:23px;
+  font-weight:900;
+}
+
+.header-right{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.token{
+  background:#fff8d8;
+  border:1px solid #eadc96;
+  border-radius:999px;
+  padding:8px 13px;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+.plus{
+  font-size:18px;
+}
+
+.user{
+  font-weight:bold;
+}
+
+.layout{
+  display:flex;
+  min-height:calc(100vh - 64px);
+}
+
+.sidebar{
+  width:230px;
+  background:#fff;
+  border-right:1px solid #ddd;
+  padding:15px 10px;
+}
+
+.nav{
+  width:100%;
+  padding:12px;
+  border:0;
+  background:transparent;
+  text-align:left;
+  border-radius:9px;
+  margin-bottom:4px;
+  font-size:15px;
+}
+
+.nav:hover,
+.nav.active{
+  background:#eee;
+}
+
+.content{
+  flex:1;
+  padding:30px;
+  max-width:1200px;
+}
+
+.page{
+  display:none;
+}
+
+.page.active{
+  display:block;
+}
+
+.cards{
+  display:grid;
+  grid-template-columns:
+    repeat(auto-fit,minmax(200px,1fr));
+  gap:16px;
+}
+
+.card{
+  background:#fff;
+  border:1px solid #ddd;
+  border-radius:14px;
+  padding:20px;
+}
+
+.card-title{
+  color:#777;
+  font-size:14px;
+}
+
+.card-value{
+  font-size:26px;
+  font-weight:900;
+  margin-top:8px;
+}
+
+/* ================= MODAL ================= */
+
+.overlay{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.45);
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  z-index:100;
+}
+
+.modal{
+  width:min(500px,100%);
+  max-height:85vh;
+  overflow:auto;
+  background:#fff;
+  border-radius:18px;
+  padding:25px;
+}
+
+.modal-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.close{
+  background:none;
+  border:0;
+  font-size:26px;
+}
+
+.confirm-buttons{
+  display:flex;
+  gap:10px;
+  margin-top:20px;
+}
+
+.confirm-buttons button{
+  flex:1;
+  padding:12px;
+  border-radius:9px;
+  border:0;
+}
+
+.cancel{
+  background:#eee;
+}
+
+.danger{
+  background:#111;
+  color:white;
+}
+
+/* ================= SHOP ================= */
+
+.shop-box{
+  background:#fff;
+  border:1px solid #ddd;
+  border-radius:15px;
+  padding:22px;
+}
+
+.create{
+  padding:11px 15px;
+  border:0;
+  border-radius:9px;
+  background:#111;
+  color:#fff;
+}
+
+.shop-url{
+  color:#777;
+  font-size:13px;
+  word-break:break-all;
+  margin-top:8px;
+}
+
+/* ================= TOKEN ================= */
+
+.package{
+  border:1px solid #ddd;
+  border-radius:12px;
+  padding:15px;
+  margin-top:12px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.buy{
+  border:0;
+  background:#111;
+  color:#fff;
+  padding:10px 14px;
+  border-radius:8px;
+}
+
+/* ================= AD ================= */
+
+.ad-slot{
+  margin-top:25px;
+  min-height:90px;
+  border:1px dashed #bbb;
+  border-radius:12px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#999;
+  font-size:13px;
+}
+
+@media(max-width:700px){
+
+  .sidebar{
+    width:65px;
+  }
+
+  .nav{
+    font-size:0;
+    text-align:center;
+  }
+
+  .content{
+    padding:20px 14px;
+  }
+
+  .user{
+    display:none;
+  }
+
+}
+</style>
+</head>
+
+<body>
+
+
+<!-- ================= LOGIN ================= -->
+
+<div id="loginScreen">
+
+  <div class="login-box">
+
+    <div class="logo">
+      EVESHOPS
+    </div>
+
+    <div class="subtitle">
+      Everyone Shops
+    </div>
+
+    <label>
+      メールアドレス
+      <input
+        id="email"
+        type="email"
+        autocomplete="email"
+        placeholder="example@email.com"
+      >
+    </label>
+
+    <label>
+      パスワード
+      <input
+        id="password"
+        type="password"
+        autocomplete="current-password"
+        placeholder="8文字以上"
+      >
+    </label>
+
+    <button
+      class="primary"
+      onclick="signIn()"
+    >
+      ログイン
+    </button>
+
+    <button
+      class="primary"
+      onclick="signUp()"
+    >
+      アカウントを作成
+    </button>
+
+    <div class="divider">
+      または
+    </div>
+
+    <button
+      class="primary discord"
+      onclick="signInWithDiscord()"
+    >
+      💬 Discordでログイン
+    </button>
+
+    <div
+      id="authMessage"
+      class="message"
+    ></div>
+
+  </div>
+
+</div>
+
+
+<!-- ================= APP ================= -->
+
+<div id="app">
+
+<header>
+
+  <div class="header-logo">
+    EVESHOPS
+  </div>
+
+  <div class="header-right">
+
+    <div
+      class="token"
+      onclick="openModal('tokenModal')"
+    >
+      🪙 <span id="tokenBalance">0</span>
+      TOKEN
+      <span class="plus">＋</span>
+    </div>
+
+    <div
+      id="userName"
+      class="user"
+    >
+      -
+    </div>
+
+  </div>
+
+</header>
+
+
+<div class="layout">
+
+<aside class="sidebar">
+
+  <button
+    class="nav active"
+    onclick="showPage('dashboard',this)"
+  >
+    🏠 ダッシュボード
+  </button>
+
+  <button
+    class="nav"
+    onclick="showPage('shop',this)"
+  >
+    🏪 Shop
+  </button>
+
+  <button
+    class="nav"
+    onclick="showPage('products',this)"
+  >
+    📦 商品
+  </button>
+
+  <button
+    class="nav"
+    onclick="showPage('orders',this)"
+  >
+    🧾 注文
+  </button>
+
+  <button
+    class="nav"
+    onclick="showPage('token',this)"
+  >
+    🪙 TOKEN
+  </button>
+
+  <button
+    class="nav"
+    onclick="showPage('settings',this)"
+  >
+    ⚙️ 設定
+  </button>
+
+  <button
+    class="nav"
+    style="margin-top:25px;"
+    onclick="askLogout()"
+  >
+    🚪 ログアウト
+  </button>
+
+</aside>
+
+
+<main class="content">
+
+
+<!-- DASHBOARD -->
+
+<section
+  id="dashboard"
+  class="page active"
+>
+
+  <h1>ダッシュボード</h1>
+
+  <div class="cards">
+
+    <div class="card">
+      <div class="card-title">
+        TOKEN残高
+      </div>
+
+      <div class="card-value">
+        🪙 <span id="dashToken">0</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        商品数
+      </div>
+
+      <div class="card-value">
+        0
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        注文数
+      </div>
+
+      <div class="card-value">
+        0
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        Shop
+      </div>
+
+      <div class="card-value">
+        未作成
+      </div>
+    </div>
+
+  </div>
+
+
+  <div class="ad-slot">
+    広告スペース
+  </div>
+
+</section>
+
+
+<!-- SHOP -->
+
+<section
+  id="shop"
+  class="page"
+>
+
+  <h1>🏪 Shop管理</h1>
+
+  <div class="shop-box">
+
+    <p>
+      まだShopを作成していません。
+    </p>
+
+    <button
+      class="create"
+      onclick="alert('Shop作成機能は次の段階で追加します！')"
+    >
+      ＋ Shopを作成
+    </button>
+
+  </div>
+
+</section>
+
+
+<!-- PRODUCTS -->
+
+<section
+  id="products"
+  class="page"
+>
+
+  <h1>📦 商品管理</h1>
+
+  <div class="card">
+    まだ商品がありません。
+  </div>
+
+</section>
+
+
+<!-- ORDERS -->
+
+<section
+  id="orders"
+  class="page"
+>
+
+  <h1>🧾 注文</h1>
+
+  <div class="card">
+    まだ注文がありません。
+  </div>
+
+</section>
+
+
+<!-- TOKEN -->
+
+<section
+  id="token"
+  class="page"
+>
+
+  <h1>🪙 TOKEN</h1>
+
+  <div class="card">
+
+    <div class="card-title">
+      現在の残高
+    </div>
+
+    <div class="card-value">
+      <span id="tokenPageBalance">0</span>
+      TOKEN
+    </div>
+
+    <button
+      class="create"
+      onclick="openModal('tokenModal')"
+      style="margin-top:15px;"
+    >
+      ＋ TOKENを購入
+    </button>
+
+  </div>
+
+</section>
+
+
+<!-- SETTINGS -->
+
+<section
+  id="settings"
+  class="page"
+>
+
+  <h1>⚙️ 設定</h1>
+
+  <div class="card">
+
+    <p>
+      ログイン中：
+      <strong id="settingsEmail">-</strong>
+    </p>
+
+    <button
+      class="create"
+      onclick="askLogout()"
+    >
+      ログアウト
+    </button>
+
+  </div>
+
+</section>
+
+
+</main>
+
+</div>
+
+</div>
+
+
+<!-- ================= TOKEN MODAL ================= -->
+
+<div
+  id="tokenModal"
+  class="overlay"
+  onclick="outsideClose(event,'tokenModal')"
+>
+
+<div class="modal">
+
+  <div class="modal-head">
+
+    <h2>🪙 TOKENを購入</h2>
+
+    <button
+      class="close"
+      onclick="closeModal('tokenModal')"
+    >
+      ×
+    </button>
+
+  </div>
+
+  <p>
+    まとめ買いするほど1 TOKENあたりがお得！
+  </p>
+
+
+  <div class="package">
+    <div>
+      <strong>100 TOKEN</strong><br>
+      <small>300円 / 1 TOKEN = 3.00円</small>
+    </div>
+
+    <button
+      class="buy"
+      onclick="testPurchase(100)"
+    >
+      購入
+    </button>
+  </div>
+
+
+  <div class="package">
+    <div>
+      <strong>500 TOKEN</strong><br>
+      <small>1,000円 / 1 TOKEN = 2.00円</small>
+    </div>
+
+    <button
+      class="buy"
+      onclick="testPurchase(500)"
+    >
+      購入
+    </button>
+  </div>
+
+
+  <div class="package">
+    <div>
+      <strong>1,000 TOKEN</strong><br>
+      <small>1,800円 / 1 TOKEN = 1.80円</small>
+    </div>
+
+    <button
+      class="buy"
+      onclick="testPurchase(1000)"
+    >
+      購入
+    </button>
+  </div>
+
+
+  <div class="package">
+    <div>
+      <strong>5,000 TOKEN</strong><br>
+      <small>7,500円 / 1 TOKEN = 1.50円</small>
+    </div>
+
+    <button
+      class="buy"
+      onclick="testPurchase(5000)"
+    >
+      購入
+    </button>
+  </div>
+
+
+  <div class="package">
+    <div>
+      <strong>10,000 TOKEN</strong><br>
+      <small>12,000円 / 1 TOKEN = 1.20円</small>
+    </div>
+
+    <button
+      class="buy"
+      onclick="testPurchase(10000)"
+    >
+      購入
+    </button>
+  </div>
+
+
+  <div class="package">
+    <div>
+      <strong>50,000 TOKEN</strong><br>
+      <small>50,000円 / 1 TOKEN = 1.00円</small>
+    </div>
+
+    <button
+      class="buy"
+      onclick="testPurchase(50000)"
+    >
+      購入
+    </button>
+  </div>
+
+</div>
+
+</div>
+
+
+<!-- ================= LOGOUT CONFIRM ================= -->
+
+<div
+  id="logoutModal"
+  class="overlay"
+>
+
+<div class="modal">
+
+  <h2>ログアウトしますか？</h2>
+
+  <p>
+    現在のアカウントからログアウトします。
+  </p>
+
+  <div class="confirm-buttons">
+
+    <button
+      class="cancel"
+      onclick="closeModal('logoutModal')"
+    >
+      キャンセル
+    </button>
+
+    <button
+      class="danger"
+      onclick="logout()"
+    >
+      ログアウト
+    </button>
+
+  </div>
+
+</div>
+
+</div>
+
+
+<script>
+
+/* =========================================
+   SUPABASE
+========================================= */
+
+const SUPABASE_URL =
+  "https://snkevkjxkkaosknuwyen.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY =
+  "sb_publishable_EYrrW8u6JzFzIoilFENBqg_pJ7IHnMO";
+
+const supabaseClient =
+  window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY,
+    {
+      auth:{
+        persistSession:true,
+        autoRefreshToken:true,
+        detectSessionInUrl:true
+      }
+    }
+  );
+
+
+/* =========================================
+   AUTH
+========================================= */
+
+async function signUp(){
+
+  const email =
+    document.getElementById("email").value.trim();
+
+  const password =
+    document.getElementById("password").value;
+
+
+  if(!email || !password){
+
+    showMessage(
+      "メールアドレスとパスワードを入力してください。"
+    );
+
+    return;
+
+  }
+
+
+  if(password.length < 8){
+
+    showMessage(
+      "パスワードは8文字以上にしてください。"
+    );
+
+    return;
+
+  }
+
+
+  const {
+    data,
+    error
+  } =
+    await supabaseClient.auth.signUp({
+      email,
+      password
+    });
+
+
+  if(error){
+
+    showMessage(
+      "登録できませんでした："
+      + error.message
+    );
+
+    return;
+
+  }
+
+
+  if(data.session){
+
+    showApp(data.session);
+
+  }else{
+
+    showMessage(
+      "確認メールを送信しました。メールを確認してください！"
+    );
+
+  }
+
+}
+
+
+async function signIn(){
+
+  const email =
+    document.getElementById("email").value.trim();
+
+  const password =
+    document.getElementById("password").value;
+
+
+  if(!email || !password){
+
+    showMessage(
+      "メールアドレスとパスワードを入力してください。"
+    );
+
+    return;
+
+  }
+
+
+  const {
+    data,
+    error
+  } =
+    await supabaseClient.auth
+      .signInWithPassword({
+        email,
+        password
+      });
+
+
+  if(error){
+
+    showMessage(
+      "ログインできませんでした："
+      + error.message
+    );
+
+    return;
+
+  }
+
+
+  showApp(data.session);
+
+}
+
+
+/* =========================================
+   DISCORD
+========================================= */
+
+async function signInWithDiscord(){
+
+  const {
+    error
+  } =
+    await supabaseClient.auth
+      .signInWithOAuth({
+        provider:"discord"
+      });
+
+
+  if(error){
+
+    showMessage(
+      "Discordログインに失敗しました："
+      + error.message
+    );
+
+  }
+
+}
+
+
+/* =========================================
+   SESSION
+========================================= */
+
+async function checkSession(){
+
+  const {
+    data
+  } =
+    await supabaseClient.auth.getSession();
+
+
+  if(data.session){
+
+    showApp(data.session);
+
+  }else{
+
+    showLogin();
+
+  }
+
+}
+
+
+supabaseClient.auth.onAuthStateChange(
+  (event,session)=>{
+
+    if(session){
+
+      showApp(session);
+
+    }else{
+
+      showLogin();
+
+    }
+
+  }
+);
+
+
+/* =========================================
+   APP表示
+========================================= */
+
+function showApp(session){
+
+  document.getElementById(
+    "loginScreen"
+  ).style.display="none";
+
+  document.getElementById(
+    "app"
+  ).style.display="block";
+
+
+  const user =
+    session.user;
+
+
+  const name =
+    user.user_metadata?.full_name
+    ||
+    user.user_metadata?.name
+    ||
+    user.email?.split("@")[0]
+    ||
+    "User";
+
+
+  document.getElementById(
+    "userName"
+  ).textContent=name;
+
+
+  document.getElementById(
+    "settingsEmail"
+  ).textContent=
+    user.email || "Discordアカウント";
+
+
+  updateToken();
+
+}
+
+
+function showLogin(){
+
+  document.getElementById(
+    "loginScreen"
+  ).style.display="flex";
+
+  document.getElementById(
+    "app"
+  ).style.display="none";
+
+}
+
+
+/* =========================================
+   LOGOUT
+========================================= */
+
+function askLogout(){
+
+  document.getElementById(
+    "logoutModal"
+  ).style.display="flex";
+
+}
+
+
+async function logout(){
+
+  const {
+    error
+  } =
+    await supabaseClient.auth.signOut();
+
+
+  if(error){
+
+    alert(
+      "ログアウトに失敗しました："
+      + error.message
+    );
+
+    return;
+
+  }
+
+
+  closeModal("logoutModal");
+
+}
+
+
+/* =========================================
+   NAV
+========================================= */
+
+function showPage(page,button){
+
+  document.querySelectorAll(".page")
+    .forEach(p =>
+      p.classList.remove("active")
+    );
+
+  document.getElementById(page)
+    .classList.add("active");
+
+
+  document.querySelectorAll(".nav")
+    .forEach(n =>
+      n.classList.remove("active")
+    );
+
+  button.classList.add("active");
+
+}
+
+
+/* =========================================
+   TOKEN
+========================================= */
+
+function updateToken(){
+
+  const balance=0;
+
+  document.getElementById(
+    "tokenBalance"
+  ).textContent=
+    balance.toLocaleString();
+
+  document.getElementById(
+    "dashToken"
+  ).textContent=
+    balance.toLocaleString();
+
+  document.getElementById(
+    "tokenPageBalance"
+  ).textContent=
+    balance.toLocaleString();
+
+}
+
+
+function testPurchase(amount){
+
+  alert(
+    amount.toLocaleString()
+    +
+    " TOKENのテスト購入です。"
+  );
+
+  closeModal("tokenModal");
+
+}
+
+
+/* =========================================
+   MODAL
+========================================= */
+
+function openModal(id){
+
+  document.getElementById(id)
+    .style.display="flex";
+
+}
+
+
+function closeModal(id){
+
+  document.getElementById(id)
+    .style.display="none";
+
+}
+
+
+function outsideClose(event,id){
+
+  if(event.target.id===id){
+
+    closeModal(id);
+
+  }
+
+}
+
+
+/* =========================================
+   MESSAGE
+========================================= */
+
+function showMessage(text){
+
+  const box =
+    document.getElementById("authMessage");
+
+  box.textContent=text;
+  box.style.display="block";
+
+}
+
+
+/* =========================================
+   START
+========================================= */
+
+checkSession();
+
+</script>
+
+</body>
+</html>
+```
